@@ -1,0 +1,501 @@
+<title>Optidata Fortune Wheel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap">
+<style>
+  /* ── Optidata.com visual system, mobile flow ──────────────────────────────
+     Single-theme piece: it commits to the dark hero of optidata.com, so the
+     ground and every colour are painted explicitly. */
+  :root {
+    --bg-0: #140830;
+    --bg-1: #1E0D45;
+    --bg-2: #2A1560;
+    --primary: #9C5DEF;
+    --primary-glow: rgba(156, 93, 239, 0.38);
+    --accent: #FDE116;
+    --text: #ffffff;
+    --text-2: #DFE2EB;
+    --text-3: #B9B3CC;
+    --border: rgba(223, 226, 235, 0.32);
+    --border-soft: rgba(223, 226, 235, 0.16);
+    --link: #B88AF5;
+    --radius: 3px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { min-height: 100%; }
+  body {
+    font-family: Manrope, ui-sans-serif, system-ui, sans-serif;
+    background: #140830;
+    color: var(--text-2);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    padding: 28px 24px 40px;
+    overflow: hidden;
+    background:
+      radial-gradient(at 100% 0%, rgba(156, 93, 239, 0.35), transparent 55%),
+      radial-gradient(at 0% 100%, rgba(253, 225, 22, 0.10), transparent 60%),
+      linear-gradient(#140830, #1E0D45 45%, #2A1560);
+  }
+  .app::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+    background-size: 22px 22px;
+    pointer-events: none;
+  }
+  .screen { position: relative; z-index: 1; display: none; flex-direction: column; min-height: calc(100dvh - 68px); }
+  .screen.on { display: flex; }
+
+  /* ── Shared header ── */
+  .brand { display: flex; justify-content: center; padding: 6px 0 30px; }
+  .brand svg { width: 148px; height: auto; display: block; }
+
+  .eyebrow {
+    font-size: 13px; font-weight: 500; letter-spacing: 2.08px;
+    text-transform: uppercase; color: var(--accent);
+    text-align: center;
+  }
+  h1 {
+    margin-top: 14px;
+    font-size: 34px; font-weight: 300; line-height: 1.14;
+    letter-spacing: -0.01em; color: var(--text);
+    text-align: center; text-wrap: balance;
+  }
+  h1 .hl { color: var(--accent); }
+  .lead {
+    margin: 14px auto 0; max-width: 320px;
+    font-size: 15.5px; line-height: 1.55; color: var(--text-3);
+    text-align: center;
+  }
+  .lead strong { color: var(--text-2); font-weight: 600; }
+
+  /* ── Form ── */
+  form { margin-top: 30px; display: flex; flex-direction: column; gap: 14px; }
+  .field label {
+    display: block; margin-bottom: 6px;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-3);
+  }
+  .field input {
+    width: 100%; padding: 13px 14px;
+    font: inherit; font-size: 16px; color: var(--text);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .field input::placeholder { color: rgba(223, 226, 235, 0.38); }
+  .field input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(156, 93, 239, 0.25); }
+
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; padding: 15px 20px; margin-top: 8px;
+    font: inherit; font-size: 16px; font-weight: 500; color: #fff;
+    background: var(--primary);
+    border: 0; border-radius: var(--radius);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 28px var(--primary-glow);
+    cursor: pointer;
+    transition: transform 150ms ease, filter 150ms ease;
+  }
+  .btn:active { transform: translateY(1px); filter: brightness(1.08); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn[disabled] { opacity: 0.55; cursor: default; }
+  .btn .arrow { font-weight: 400; }
+
+  .fine {
+    margin-top: auto; padding-top: 26px;
+    font-size: 12.5px; line-height: 1.6; color: var(--text-3);
+    text-align: center;
+  }
+
+  /* ── Wheel screen ── */
+  .hello { text-align: center; }
+  .wheel-wrap { position: relative; margin: 26px auto 0; width: min(340px, 88vw); }
+  .wheel-wrap .pointer {
+    position: absolute; z-index: 3; top: -6px; left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 13px solid transparent;
+    border-right: 13px solid transparent;
+    border-top: 22px solid var(--accent);
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+  }
+  .wheel-wrap .glow {
+    position: absolute; inset: -12%;
+    background: radial-gradient(circle, rgba(156, 93, 239, 0.22), transparent 62%);
+    pointer-events: none;
+  }
+  /* The wheel spins via rAF while running; the deceleration transition is
+     applied inline by the script when the visitor taps Stop. */
+  #wheel { display: block; width: 100%; height: auto; }
+
+  .spin-area { margin-top: 30px; }
+
+  /* ── Thank-you screen ── */
+  .result { text-align: center; }
+  .coupon {
+    margin: 24px auto 0; padding: 14px 18px; max-width: 280px;
+    border: 1.5px dashed var(--border); border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .coupon .tag { font-size: 11px; font-weight: 600; letter-spacing: 0.14em;
+                 text-transform: uppercase; color: var(--text-3); }
+  .coupon .code { margin-top: 4px; font-size: 24px; font-weight: 700;
+                  letter-spacing: 0.08em; color: var(--text);
+                  font-variant-numeric: tabular-nums lining-nums; }
+  .result .btn { margin-top: 28px; text-decoration: none; }
+
+  .follow {
+    margin-top: auto; padding-top: 34px;
+    text-align: center;
+  }
+  .follow .rule {
+    width: 120px; height: 1px; margin: 0 auto 22px;
+    background: linear-gradient(90deg, transparent, var(--border) 30%, var(--border) 70%, transparent);
+  }
+  .follow .site {
+    font-size: 16px; font-weight: 600; letter-spacing: 0.04em;
+    color: var(--text); text-decoration: none;
+  }
+  .follow .site:hover, .follow .site:focus-visible { color: var(--link); }
+  .socials {
+    margin-top: 16px;
+    display: flex; justify-content: center; gap: 14px;
+  }
+  .socials a {
+    display: flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px;
+    border: 1px solid var(--border-soft); border-radius: 50%;
+    color: var(--text-2);
+    transition: border-color 150ms ease, color 150ms ease;
+  }
+  .socials a:hover, .socials a:focus-visible { border-color: var(--primary); color: #fff; }
+  .socials svg { width: 19px; height: 19px; fill: currentColor; }
+
+  .restart {
+    position: relative; z-index: 1;
+    margin-top: 18px; text-align: center;
+  }
+  .restart a { font-size: 13px; color: var(--link); text-decoration: none; }
+  .restart a:hover, .restart a:focus-visible { text-decoration: underline; }
+
+  #confetti { position: fixed; inset: 0; z-index: 12; pointer-events: none; }
+</style>
+
+<div class="app">
+
+  <!-- ── Screen 1 · registration ─────────────────────────────────────────── -->
+  <section class="screen on" id="s-form">
+    <div class="brand" data-logo></div>
+
+    <div class="eyebrow">MSP Summit Orlando · Booth 810</div>
+    <h1>Spin the wheel.<br><span class="hl">Win up to $500</span><br>in cloud credit.</h1>
+    <p class="lead">Tell us who you are and take your spin. Coupons come on top
+       of the <strong>$100 already in your note</strong>.</p>
+
+    <form id="reg" novalidate>
+      <div class="field">
+        <label for="f-name">Full name</label>
+        <input id="f-name" name="name" type="text" autocomplete="name" placeholder="Alex Rivera" required>
+      </div>
+      <div class="field">
+        <label for="f-email">Work email</label>
+        <input id="f-email" name="email" type="email" autocomplete="email" placeholder="alex@yourmsp.com" required>
+      </div>
+      <div class="field">
+        <label for="f-company">Company</label>
+        <input id="f-company" name="company" type="text" autocomplete="organization" placeholder="Your MSP" required>
+      </div>
+      <div class="field">
+        <label for="f-phone">Mobile phone</label>
+        <input id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder="+1 (305) 555-0123" required>
+      </div>
+      <button class="btn" type="submit">Spin the wheel <span class="arrow">→</span></button>
+    </form>
+
+    <p class="fine">One spin per attendee. Coupons are Optidata cloud credit,
+       applied when you create your account.</p>
+  </section>
+
+  <!-- ── Screen 2 · the wheel ────────────────────────────────────────────── -->
+  <section class="screen" id="s-wheel">
+    <div class="brand" data-logo></div>
+
+    <div class="hello">
+      <div class="eyebrow">Good luck</div>
+      <h1 id="hello-line">Your spin is ready.</h1>
+    </div>
+
+    <div class="wheel-wrap">
+      <div class="glow"></div>
+      <div class="pointer"></div>
+      <svg id="wheel" viewBox="0 0 320 320" role="img" aria-label="Prize wheel"></svg>
+    </div>
+
+    <div class="spin-area">
+      <button class="btn" id="spin">Spin <span class="arrow">→</span></button>
+    </div>
+
+    <p class="fine">You stop the wheel when it feels right. Screenshots welcome.</p>
+  </section>
+
+  <!-- ── Screen 3 · thank you ────────────────────────────────────────────── -->
+  <section class="screen" id="s-thanks">
+    <div class="brand" data-logo></div>
+
+    <div class="result">
+      <div class="eyebrow" id="r-eyebrow">You won</div>
+      <h1 id="r-title"><span class="hl">$200</span> in cloud credit</h1>
+      <p class="lead" id="r-copy">Thanks for playing. Create your account and
+         the coupon turns into credit with it.</p>
+      <div class="coupon" id="r-coupon">
+        <div class="tag">Coupon</div>
+        <div class="code" id="r-code">MSP-200-XXXX</div>
+      </div>
+      <a class="btn" id="r-cta"
+         href="https://console.optidata.com/sign-up?utm_source=fortune-wheel&utm_medium=event&utm_campaign=msp-summit-2026"
+         target="_blank" rel="noopener">Create your account <span class="arrow">→</span></a>
+    </div>
+
+    <div class="follow">
+      <div class="rule"></div>
+      <a class="site" href="https://optidata.com" target="_blank" rel="noopener">optidata.com</a>
+      <div class="socials">
+        <a href="https://www.linkedin.com/company/optidata-solutions" target="_blank" rel="noopener" aria-label="Optidata on LinkedIn">
+          <svg viewBox="0 0 24 24"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.55V9h3.57v11.45z"/></svg>
+        </a>
+        <a href="https://www.instagram.com/optidatacloud/" target="_blank" rel="noopener" aria-label="Optidata on Instagram">
+          <svg viewBox="0 0 24 24"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23a3.7 3.7 0 0 1-.9 1.38c-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07zM12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63a5.9 5.9 0 0 0-2.13 1.39A5.9 5.9 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.8.72 1.47 1.39 2.13a5.9 5.9 0 0 0 2.13 1.39c.76.3 1.64.5 2.91.56 1.28.06 1.69.07 4.95.07s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.9 5.9 0 0 0 2.13-1.39 5.9 5.9 0 0 0 1.39-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.9 5.9 0 0 0-1.39-2.13A5.9 5.9 0 0 0 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0zm0 5.84A6.16 6.16 0 1 0 12 18.16 6.16 6.16 0 0 0 12 5.84zm0 10.15a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm7.85-10.4a1.44 1.44 0 1 1-2.88 0 1.44 1.44 0 0 1 2.88 0z"/></svg>
+        </a>
+        <a href="https://www.youtube.com/@optidatacloud" target="_blank" rel="noopener" aria-label="Optidata on YouTube">
+          <svg viewBox="0 0 24 24"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="restart"><a href="#" id="restart" hidden>Restart demo</a></div>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+/* ── Official white lockup, inlined so the page is self-contained ── */
+const LOGO = `<svg width="189" height="32" viewBox="0 0 189 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M62.608 0C61.4081 0 60.4327 0.975344 60.4327 2.17527C60.4327 3.3752 61.4081 4.3484 62.608 4.3484C63.8079 4.3484 64.7811 3.37306 64.7811 2.17527C64.7811 0.977483 63.8058 0 62.608 0Z" fill="white"/>
+<path d="M64.0242 6.22217H61.188C61.1088 6.22217 61.0447 6.28633 61.0447 6.36548V25.5942C61.0447 25.6734 61.1088 25.7376 61.188 25.7376H64.0242C64.1033 25.7376 64.1675 25.6734 64.1675 25.5942V6.36548C64.1675 6.28633 64.1033 6.22217 64.0242 6.22217Z" fill="white"/>
+<path d="M86.8353 0H83.9457C83.8665 0 83.8024 0.0641701 83.8024 0.14331V8.6476C81.9565 6.90867 79.7342 6.02744 77.1931 6.02744C74.5088 6.02744 72.1796 7.00706 70.2695 8.94277C68.3723 10.8763 67.4098 13.2484 67.4098 15.9905C67.4098 18.7325 68.3723 21.0682 70.2695 23.0018C72.1796 24.9461 74.5088 25.9321 77.1931 25.9321C79.7342 25.9321 81.9565 25.0509 83.8024 23.3119V25.5942C83.8024 25.6733 83.8665 25.7375 83.9457 25.7375H86.8353C86.9145 25.7375 86.9786 25.6733 86.9786 25.5942V0.145451C86.9786 0.0663111 86.9145 0.002141 86.8353 0.002141V0ZM83.8002 15.9905C83.8002 17.8449 83.1457 19.4491 81.8581 20.7624C80.5833 22.0735 79.0134 22.7387 77.1931 22.7387C75.3729 22.7387 73.8115 22.0735 72.5132 20.7624C71.2363 19.4512 70.5882 17.8449 70.5882 15.9905C70.5882 14.136 71.2363 12.5147 72.5132 11.1843C73.8137 9.87106 75.3879 9.20372 77.1931 9.20372C78.9984 9.20372 80.5833 9.86892 81.8581 11.1822C83.1479 12.5169 83.8024 14.1339 83.8024 15.9905H83.8002Z" fill="white"/>
+<path d="M33.709 5.97382C31.168 5.97382 28.9457 6.85505 27.0998 8.59398V6.31177C27.0998 6.23263 27.0356 6.16846 26.9565 6.16846H24.0668C23.9877 6.16846 23.9235 6.23263 23.9235 6.31177V31.7605C23.9235 31.8396 23.9877 31.9038 24.0668 31.9038H26.9565C27.0356 31.9038 27.0998 31.8396 27.0998 31.7605V23.2562C28.9457 24.9951 31.168 25.8763 33.709 25.8763C36.3933 25.8763 38.7226 24.8967 40.6327 22.961C42.5299 21.0274 43.4924 18.6554 43.4924 15.9133C43.4924 13.1712 42.5299 10.8355 40.6327 8.90198C38.7226 6.95771 36.3933 5.97168 33.709 5.97168V5.97382ZM29.0441 11.1457C30.3189 9.83455 31.8888 9.16934 33.709 9.16934C35.5292 9.16934 37.0906 9.83455 38.3889 11.1457C39.6659 12.4568 40.314 14.0632 40.314 15.9176C40.314 17.772 39.6659 19.3933 38.3889 20.7237C37.0885 22.037 35.5143 22.7022 33.709 22.7022C31.9038 22.7022 30.3189 22.037 29.0441 20.7237C27.7543 19.389 27.0998 17.772 27.0998 15.9155C27.0998 14.0589 27.7543 12.4568 29.0419 11.1436L29.0441 11.1457Z" fill="white"/>
+<path d="M109.666 6.22198H106.776C106.697 6.22198 106.633 6.28615 106.633 6.36529V8.6475C104.785 6.90857 102.571 6.02734 100.043 6.02734C97.3459 6.02734 95.0102 7.00696 93.0981 8.94267C91.2008 10.8869 90.2405 13.2568 90.2405 15.9904C90.2405 18.7239 91.203 21.0724 93.1002 23.0188C95.0124 24.9524 97.3481 25.932 100.045 25.932C102.571 25.932 104.787 25.0572 106.635 23.329V25.5941C106.635 25.6732 106.699 25.7374 106.779 25.7374H109.668C109.747 25.7374 109.811 25.6732 109.811 25.5941V6.36529C109.811 6.28615 109.747 6.22198 109.668 6.22198H109.666ZM106.631 15.9904C106.631 17.8427 105.976 19.449 104.687 20.7623C103.412 22.0863 101.848 22.7557 100.043 22.7557C98.2379 22.7557 96.6508 22.0841 95.361 20.7601C94.0713 19.4468 93.4168 17.8427 93.4168 15.9882C93.4168 14.1338 94.0713 12.5232 95.361 11.1971C96.6508 9.87309 98.225 9.20148 100.043 9.20148C101.861 9.20148 103.412 9.87309 104.689 11.1971C105.979 12.5125 106.633 14.1167 106.633 15.9882L106.631 15.9904Z" fill="white"/>
+<path d="M146.765 6.22198H143.876C143.797 6.22198 143.732 6.28615 143.732 6.36529V8.6475C141.887 6.90857 139.671 6.02734 137.142 6.02734C134.445 6.02734 132.11 7.00696 130.2 8.94267C128.302 10.8869 127.34 13.259 127.34 15.9904C127.34 18.7218 128.302 21.0724 130.2 23.0188C132.11 24.9524 134.445 25.932 137.142 25.932C139.671 25.932 141.884 25.0572 143.732 23.329V25.5941C143.732 25.6732 143.797 25.7374 143.876 25.7374H146.765C146.845 25.7374 146.909 25.6732 146.909 25.5941V6.36529C146.909 6.28615 146.845 6.22198 146.765 6.22198ZM143.73 15.9904C143.73 17.8448 143.076 19.449 141.786 20.7623C140.509 22.0863 138.946 22.7557 137.14 22.7557C135.335 22.7557 133.748 22.0841 132.46 20.7601C131.171 19.449 130.516 17.8427 130.516 15.9882C130.516 14.1338 131.171 12.5211 132.46 11.1971C133.748 9.87309 135.322 9.20148 137.14 9.20148C138.958 9.20148 140.509 9.87309 141.786 11.1971C143.076 12.5104 143.728 14.1167 143.728 15.969V15.9882L143.73 15.9904Z" fill="white"/>
+<path d="M56.6959 22.5931H52.1229V9.3447H56.5697C56.6488 9.3447 56.713 9.28053 56.713 9.20139V6.36734C56.713 6.2882 56.6488 6.22403 56.5697 6.22403H54.8137C53.6244 6.22403 52.5999 6.92559 52.1229 7.93302V0.145263C52.1229 0.0661232 52.0588 0.00195312 51.9796 0.00195312H49.1456C49.0664 0.00195312 49.0023 0.0661232 49.0023 0.145263V6.22189H46.3628C46.2837 6.22189 46.2195 6.28606 46.2195 6.3652V9.19925C46.2195 9.27839 46.2837 9.34256 46.3628 9.34256H49.0023V22.7129C49.0023 22.7129 48.998 22.7278 48.998 22.7343C48.998 24.3791 50.3305 25.718 51.9732 25.733C51.9753 25.733 51.9775 25.733 51.9796 25.733C51.9796 25.733 51.9818 25.733 51.9839 25.733C51.9903 25.733 51.9946 25.733 52.001 25.733H56.698C56.7772 25.733 56.8414 25.6688 56.8414 25.5897V22.7321C56.8414 22.653 56.7772 22.5888 56.698 22.5888L56.6959 22.5931Z" fill="white"/>
+<path d="M124.818 22.5934H120.247V9.345H124.692C124.771 9.345 124.835 9.28083 124.835 9.20169V6.36764C124.835 6.2885 124.771 6.22433 124.692 6.22433H122.936C121.749 6.22433 120.724 6.92589 120.247 7.93332V0.147698C120.247 0.0685581 120.183 0.00439453 120.104 0.00439453H117.27C117.191 0.00439453 117.127 0.0685581 117.127 0.147698V6.22433H114.487C114.408 6.22433 114.344 6.2885 114.344 6.36764V9.20169C114.344 9.28083 114.408 9.345 114.487 9.345H117.127V22.7217C117.127 22.7217 117.124 22.7303 117.124 22.7367C117.124 24.3837 118.457 25.7226 120.1 25.7354C120.102 25.7354 120.104 25.7354 120.106 25.7354C120.106 25.7354 120.108 25.7354 120.11 25.7354C120.115 25.7354 120.121 25.7354 120.125 25.7354H124.822C124.902 25.7354 124.966 25.6713 124.966 25.5921V22.7346C124.966 22.6554 124.902 22.5912 124.822 22.5912L124.818 22.5934Z" fill="white"/>
+<path d="M10.1812 5.81348C4.56657 5.81348 0 10.333 0 15.8899C0 21.4467 4.56657 26.1074 10.1812 26.1074C15.7958 26.1074 20.2918 21.5237 20.2918 15.8899C20.2918 13.2312 19.2352 10.7116 17.3187 8.79511C15.3959 6.87223 12.8612 5.81348 10.1791 5.81348H10.1812ZM16.9851 15.892C16.9851 19.7399 13.9328 22.8713 10.1812 22.8713C6.42955 22.8713 3.30675 19.7399 3.30675 15.892C3.30675 12.0441 6.39106 9.05178 10.1812 9.05178C13.9713 9.05178 16.9851 12.1831 16.9851 15.892Z" fill="white"/>
+<path d="M171.434 6.51501C171.434 2.94036 168.536 0.0419922 164.961 0.0419922C161.387 0.0419922 158.488 2.94036 158.488 6.51501C158.488 10.0897 161.387 12.988 164.961 12.988V6.51501H171.434Z" fill="white"/>
+<path d="M182.527 12.9861C186.102 12.9861 189 10.0877 189 6.51306C189 2.93841 186.102 0.0400391 182.527 0.0400391C178.952 0.0400391 176.054 2.93841 176.054 6.51306H182.527V12.9861Z" fill="white"/>
+<path d="M182.527 17.6079V24.0809H176.054C176.054 27.6556 178.952 30.554 182.527 30.554C186.102 30.554 189 27.6556 189 24.0809C189 20.5063 186.102 17.6079 182.527 17.6079Z" fill="white"/>
+<path d="M171.262 25.5631C172.083 22.0837 169.928 18.5974 166.449 17.7762C162.97 16.955 159.483 19.1099 158.662 22.5892C157.841 26.0686 159.996 29.5549 163.475 30.3761C166.954 31.1973 170.441 29.0424 171.262 25.5631Z" fill="white"/>
+</svg>`;
+document.querySelectorAll('[data-logo]').forEach(el => el.innerHTML = LOGO);
+
+/* ── Wheel geometry ────────────────────────────────────────────────────────
+   8 segments drawn clockwise from the top. The $500 slice is the single
+   yellow moment on the page; everything else stays in the purple family. */
+const SEGS = [
+  { label: '$200',          win: 200,  fill: '#3A1F76', text: '#FFFFFF', w: 24 },
+  { label: 'NOT THIS TIME', win: 0,    fill: '#22104E', text: '#B9B3CC', w: 14 },
+  { label: '$250',          win: 250,  fill: '#4B2B8F', text: '#FFFFFF', w: 18 },
+  { label: 'SO CLOSE!',     win: 0,    fill: '#22104E', text: '#B9B3CC', w: 12 },
+  { label: '$300',          win: 300,  fill: '#3A1F76', text: '#FFFFFF', w: 12 },
+  { label: 'ALMOST!',       win: 0,    fill: '#22104E', text: '#B9B3CC', w: 10 },
+  { label: '$500',          win: 500,  fill: '#FDE116', text: '#140830', w: 4  },
+  { label: 'NOT THIS TIME', win: 0,    fill: '#22104E', text: '#B9B3CC', w: 6  },
+];
+
+const N = SEGS.length, STEP = 360 / N, C = 160, R = 152;
+const rad = d => (d - 90) * Math.PI / 180;
+const px  = (a, r) => (C + r * Math.cos(rad(a))).toFixed(2);
+const py  = (a, r) => (C + r * Math.sin(rad(a))).toFixed(2);
+
+let svg = `<circle cx="${C}" cy="${C}" r="${R + 6}" fill="#1A0B3D"/>`;
+SEGS.forEach((s, i) => {
+  const a0 = i * STEP, a1 = a0 + STEP, mid = a0 + STEP / 2;
+  svg += `<path d="M${C} ${C} L${px(a0, R)} ${py(a0, R)} A${R} ${R} 0 0 1 ${px(a1, R)} ${py(a1, R)} Z"
+            fill="${s.fill}" stroke="rgba(223,226,235,0.22)" stroke-width="1"/>`;
+  const money = s.win > 0;
+  /* Radial labels, like a real prize wheel: each one runs from the hub to the
+     rim of its own slice, so no label ever collides with a neighbour. */
+  const rl = 92;
+  svg += `<text x="${px(mid, rl)}" y="${py(mid, rl)}"
+            transform="rotate(${mid - 90} ${px(mid, rl)} ${py(mid, rl)})"
+            text-anchor="middle" dominant-baseline="middle"
+            font-family="Manrope, sans-serif" font-size="${money ? 26 : 11}"
+            font-weight="${money ? 700 : 600}" letter-spacing="${money ? 0.5 : 1.0}"
+            fill="${s.text}">${s.label}</text>`;
+});
+/* rim ticks */
+for (let i = 0; i < N; i++) {
+  const a = i * STEP;
+  svg += `<circle cx="${px(a, R + 1)}" cy="${py(a, R + 1)}" r="2.4" fill="#DFE2EB" opacity="0.7"/>`;
+}
+svg += `<circle cx="${C}" cy="${C}" r="30" fill="#140830" stroke="rgba(223,226,235,0.32)" stroke-width="1"/>
+        <svg x="${C - 12}" y="${C - 12}" width="24" height="24" viewBox="158 0 31 31" fill="white">
+          <path d="M171.434 6.51501C171.434 2.94036 168.536 0.0419922 164.961 0.0419922C161.387 0.0419922 158.488 2.94036 158.488 6.51501C158.488 10.0897 161.387 12.988 164.961 12.988V6.51501H171.434Z"/>
+          <path d="M182.527 12.9861C186.102 12.9861 189 10.0877 189 6.51306C189 2.93841 186.102 0.0400391 182.527 0.0400391C178.952 0.0400391 176.054 2.93841 176.054 6.51306H182.527V12.9861Z"/>
+          <path d="M182.527 17.6079V24.0809H176.054C176.054 27.6556 178.952 30.554 182.527 30.554C186.102 30.554 189 27.6556 189 24.0809C189 20.5063 186.102 17.6079 182.527 17.6079Z"/>
+          <path d="M171.262 25.5631C172.083 22.0837 169.928 18.5974 166.449 17.7762C162.97 16.955 159.483 19.1099 158.662 22.5892C157.841 26.0686 159.996 29.5549 163.475 30.3761C166.954 31.1973 170.441 29.0424 171.262 25.5631Z"/>
+        </svg>`;
+document.getElementById('wheel').innerHTML = svg;
+
+/* ── Flow ── */
+const $ = id => document.getElementById(id);
+const firstName = () => ($('f-name').value.trim().split(/\s+/)[0] || '');
+
+$('reg').addEventListener('submit', e => {
+  e.preventDefault();
+  const form = e.target;
+  if (!form.checkValidity()) { form.reportValidity(); return; }
+  $('hello-line').innerHTML = `${firstName()}, your<br>spin is ready.`;
+  $('s-form').classList.remove('on');
+  $('s-wheel').classList.add('on');
+  $('restart').hidden = false;
+  window.scrollTo(0, 0);
+});
+
+/* Two-step spin: the first tap starts the wheel and the button becomes Stop;
+   the second tap draws the weighted result and decelerates onto it. */
+let rotation = 0, spinning = false, stopping = false, rafId = null, lastT = 0;
+const SPEED = 460;   // deg/s while free-running
+
+function draw() {
+  const total = SEGS.reduce((t, s) => t + s.w, 0);
+  let roll = Math.random() * total;
+  for (let i = 0; i < N; i++) { roll -= SEGS[i].w; if (roll <= 0) return i; }
+  return 0;
+}
+
+function startSpin() {
+  spinning = true;
+  $('spin').textContent = 'Stop';
+  lastT = performance.now();
+  const tick = (t) => {
+    rotation += SPEED * (t - lastT) / 1000;
+    lastT = t;
+    $('wheel').style.transform = `rotate(${rotation}deg)`;
+    rafId = requestAnimationFrame(tick);
+  };
+  rafId = requestAnimationFrame(tick);
+}
+
+function stopSpin() {
+  stopping = true;
+  cancelAnimationFrame(rafId);
+  $('spin').disabled = true;
+
+  /* Land the drawn slice under the pointer, at least two full turns ahead
+     of wherever the tap caught the wheel. */
+  const i = draw();
+  const jitter = (Math.random() - 0.5) * (STEP * 0.6);
+  const landing = 360 - (i * STEP + STEP / 2) + jitter;
+  const delta = ((landing - rotation % 360) % 360 + 360) % 360;
+  rotation += 720 + delta;
+
+  const w = $('wheel');
+  const dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.8 : 3.4;
+  w.style.transition = `transform ${dur}s cubic-bezier(0.12, 0.82, 0.06, 1)`;
+  w.style.transform = `rotate(${rotation}deg)`;
+
+  /* transitionend plus a timeout fallback, so the reveal never gets lost. */
+  let fired = false;
+  const done = () => {
+    if (fired) return;
+    fired = true;
+    w.removeEventListener('transitionend', done);
+    w.style.transition = '';
+    reveal(SEGS[i]);
+  };
+  w.addEventListener('transitionend', done);
+  setTimeout(done, dur * 1000 + 400);
+}
+
+$('spin').addEventListener('click', () => {
+  if (stopping) return;
+  if (!spinning) startSpin();
+  else stopSpin();
+});
+
+function reveal(seg) {
+  const name = firstName();
+  if (seg.win > 0) {
+    $('r-eyebrow').textContent = 'You won';
+    $('r-title').innerHTML = `<span class="hl">$${seg.win}</span> in cloud credit`;
+    $('r-copy').textContent = `Thanks for playing, ${name}. Create your account with the coupon below and the credit lands with it.`;
+    $('r-code').textContent = `MSP-${seg.win}-` + Math.random().toString(36).slice(2, 6).toUpperCase();
+    $('r-coupon').hidden = false;
+  } else {
+    $('r-eyebrow').textContent = 'Not this time';
+    $('r-title').innerHTML = 'The wheel had<br>other plans.';
+    $('r-copy').textContent = `Thanks for playing, ${name}. The $100 welcome credit on your note is still yours when you create your account.`;
+    $('r-coupon').hidden = true;
+  }
+  $('s-wheel').classList.remove('on');
+  $('s-thanks').classList.add('on');
+  window.scrollTo(0, 0);
+  if (seg.win > 0) burst();
+}
+
+$('restart').addEventListener('click', e => {
+  e.preventDefault();
+  cancelAnimationFrame(rafId);
+  spinning = false;
+  stopping = false;
+  $('spin').disabled = false;
+  $('spin').innerHTML = 'Spin <span class="arrow">→</span>';
+  rotation = 0;
+  const w = $('wheel');
+  w.style.transition = '';
+  w.style.transform = 'rotate(0deg)';
+  $('reg').reset();
+  $('s-wheel').classList.remove('on');
+  $('s-thanks').classList.remove('on');
+  $('s-form').classList.add('on');
+  $('restart').hidden = true;
+  window.scrollTo(0, 0);
+});
+
+/* ── Confetti, brief and brand-coloured ── */
+function burst() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = $('confetti'), ctx = cv.getContext('2d');
+  cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio;
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  const colors = ['#FDE116', '#9C5DEF', '#B88AF5', '#FFFFFF'];
+  const parts = Array.from({ length: 90 }, () => ({
+    x: innerWidth / 2, y: innerHeight * 0.35,
+    vx: (Math.random() - 0.5) * 11, vy: -Math.random() * 10 - 3,
+    s: Math.random() * 5 + 3, r: Math.random() * Math.PI,
+    c: colors[Math.random() * colors.length | 0],
+  }));
+  let t = 0;
+  (function tick() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    parts.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.28; p.r += 0.12;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6);
+      ctx.restore();
+    });
+    if (++t < 110) requestAnimationFrame(tick);
+    else ctx.clearRect(0, 0, innerWidth, innerHeight);
+  })();
+}
+</script>
